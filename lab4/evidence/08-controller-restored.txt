@@ -1,0 +1,71 @@
+=== Set fail mode back to secure ===
+
+=== Start ODL ===
+clab-rodionov-l4-odl
+waiting for controller: poll 1
+waiting for controller: poll 2
+waiting for controller: poll 3
+waiting for controller: poll 4
+waiting for controller: poll 5
+controller connected on poll 6
+
+=== OVS s1 state ===
+fee9a737-2363-44fe-82cf-ab96cbe24d64
+    Bridge br0
+        Controller "tcp:10.104.53.100:6653"
+            is_connected: true
+        fail_mode: secure
+        datapath_type: netdev
+        Port eth2
+            Interface eth2
+        Port br0
+            Interface br0
+                type: internal
+        Port eth1
+            Interface eth1
+
+=== OVS s2 state ===
+aacd059c-aa74-4916-a8d7-0c416d5ddbeb
+    Bridge br0
+        Controller "tcp:10.104.53.100:6653"
+            is_connected: true
+        fail_mode: secure
+        datapath_type: netdev
+        Port br0
+            Interface br0
+                type: internal
+        Port eth2
+            Interface eth2
+        Port eth1
+            Interface eth1
+        Port eth3
+            Interface eth3
+
+=== s1 flows after ODL reconciliation ===
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=8.378s, table=0, n_packets=2, n_bytes=170, priority=200,in_port=2 actions=output:1
+ cookie=0x0, duration=8.378s, table=0, n_packets=0, n_bytes=0, priority=200,in_port=1 actions=output:2
+ cookie=0xa, duration=8.296s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=0 actions=CONTROLLER:65535
+
+=== s2 flows after ODL reconciliation ===
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=6.387s, table=0, n_packets=0, n_bytes=0, priority=200,in_port=1 actions=output:2
+ cookie=0x0, duration=6.356s, table=0, n_packets=0, n_bytes=0, priority=200,in_port=3 actions=output:2
+ cookie=0x0, duration=6.369s, table=0, n_packets=0, n_bytes=0, priority=200,ip,in_port=2,nw_dst=10.53.4.3 actions=output:3
+ cookie=0x0, duration=6.356s, table=0, n_packets=0, n_bytes=0, priority=200,arp,in_port=2,arp_tpa=10.53.4.2 actions=output:1
+ cookie=0x0, duration=6.356s, table=0, n_packets=0, n_bytes=0, priority=200,ip,in_port=2,nw_dst=10.53.4.2 actions=output:1
+ cookie=0x0, duration=6.356s, table=0, n_packets=0, n_bytes=0, priority=200,arp,in_port=2,arp_tpa=10.53.4.3 actions=output:3
+ cookie=0xa, duration=6.351s, table=0, n_packets=1, n_bytes=85, send_flow_rem priority=0 actions=CONTROLLER:65535
+
+=== ODL inventory ===
+["openflow:1","openflow:2"]
+
+=== h1 -> h3 after controller return ===
+PING 10.53.4.3 (10.53.4.3) 56(84) bytes of data.
+64 bytes from 10.53.4.3: icmp_seq=1 ttl=64 time=1.67 ms
+64 bytes from 10.53.4.3: icmp_seq=2 ttl=64 time=2.04 ms
+64 bytes from 10.53.4.3: icmp_seq=3 ttl=64 time=1.77 ms
+
+--- 10.53.4.3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 1.669/1.827/2.043/0.157 ms

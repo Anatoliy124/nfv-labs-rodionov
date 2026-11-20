@@ -1,0 +1,243 @@
+\documentclass[14pt]{extreport}
+
+\usepackage{gost}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\graphicspath{{evidence/}{lab4/evidence/}}
+
+\begin{document}
+% Титульный лист не включён: его автор добавит самостоятельно.
+\pagestyle{plain}
+\tableofcontents
+
+\chapter{Цель работы}
+
+Изучить принципы построения программно-определяемой сети на основе OpenFlow 1.3, освоить подключение коммутаторов Open vSwitch к контроллеру OpenDaylight, изучить инвентарь устройств через RESTCONF, настроить проактивную пересылку потоками и ACL, а также исследовать поведение сети при отказе контроллера в режимах \texttt{secure} и \texttt{standalone}.
+
+\chapter{Ход работы}
+
+\section*{1. Создание и развёртывание топологии}
+
+Для лабораторной работы была создана топология Containerlab из контроллера OpenDaylight, двух коммутаторов Open vSwitch и трёх Linux-хостов:
+\begin{itemize}
+    \item odl --- контроллер OpenDaylight;
+    \item s1 и s2 --- виртуальные коммутаторы OVS;
+    \item h1, h2 и h3 --- конечные хосты.
+\end{itemize}
+
+Хост h1 подключён к порту 1 коммутатора s1. Коммутаторы s1 и s2 соединены портом 2. Хосты h2 и h3 подключены к портам 1 и 3 коммутатора s2 соответственно. Управляющее соединение ODL--OVS проходит через отдельную management-сеть Containerlab и интерфейс \texttt{eth0}; пользовательские соединения проходят через порты данных \texttt{eth1}--\texttt{eth3}.
+
+Для описания использовался файл \texttt{lab4.clab.yml}. Персональная management-подсеть --- \texttt{10.104.53.0/24}; адрес контроллера --- \texttt{10.104.53.100}. После развёртывания были запущены шесть контейнеров.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{01-topology.png}
+    \caption{Management-сеть, инвентарь OpenFlow и порты двух коммутаторов OVS.}
+\end{figure}
+
+\section*{2. Персональные параметры и адресация}
+
+Для выполнения лабораторной работы использовались следующие индивидуальные параметры:
+\begin{itemize}
+    \item номер ИСУ --- 409453;
+    \item значение $N$ --- 53;
+    \item имя студента для Containerlab --- \texttt{rodionov};
+    \item management-подсеть --- \texttt{10.104.53.0/24};
+    \item адрес OpenDaylight --- \texttt{10.104.53.100};
+    \item префикс идентификаторов потоков --- \texttt{rodionov-};
+    \item приоритет ACL --- $500 + N = 553$.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Адреса management-интерфейсов и хостов.}
+    \begin{tabular}{|l|l|l|}
+        \hline
+        Узел & Management IP & IP сети данных \\
+        \hline
+        odl & 10.104.53.100/24 & --- \\
+        s1 & 10.104.53.11/24 & --- \\
+        s2 & 10.104.53.12/24 & --- \\
+        h1 & 10.104.53.2/24 & 10.53.4.1/24 \\
+        h2 & 10.104.53.3/24 & 10.53.4.2/24 \\
+        h3 & 10.104.53.4/24 & 10.53.4.3/24 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section*{3. Запуск OpenDaylight и установка приложений}
+
+После запуска ODL были установлены приложения \texttt{odl-openflowplugin-flow-services-rest}, \texttt{odl-openflowplugin-app-table-miss-enforcer} и \texttt{odl-restconf-openapi}. RESTCONF был доступен на TCP-порту 8181, OpenFlow-контроллер --- на TCP-порту 6653.
+
+Приложение \texttt{table-miss-enforcer} устанавливает table-miss правило, которое передаёт контроллеру пакеты, не совпавшие с правилами таблицы потоков. Это обеспечивает обработку table-miss, но само по себе не реализует L2-коммутацию между конечными узлами.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{02-controller-and-baseline.png}
+    \caption{Установленные приложения ODL, подключение коммутаторов и проверка связности до настройки потоков.}
+\end{figure}
+
+\section*{4. Подключение коммутаторов и проверка связности}
+
+На коммутаторах были созданы мосты \texttt{br0} с типом datapath \texttt{netdev}, протоколом OpenFlow 1.3, режимом \texttt{fail-mode=secure} и фиксированными DPID 1 и 2. Номера OpenFlow-портов соответствовали номерам интерфейсов данных. Контроллер был задан как \texttt{10.104.53.100:6653}.
+
+Инвентарь ODL содержал узлы \texttt{openflow:1} и \texttt{openflow:2}. До установки рабочих flows ping от h1 к h2 и h3 не проходил: при режиме \texttt{secure} OVS не пересылает пакет, для которого нет подходящего правила. Контроллер не является IP-шлюзом и не отвечает на ICMP за конечные хосты.
+
+\section*{5. Проактивная пересылка потоками}
+
+Для пересылки трафика были установлены восемь потоков с приоритетом 200. Идентификаторы потоков имеют обязательный персональный префикс \texttt{rodionov-}.
+
+\begin{table}[H]
+    \centering
+    \caption{Базовые потоки OpenFlow.}
+    \begin{tabular}{|p{5.0cm}|p{4.0cm}|p{4.3cm}|}
+        \hline
+        Flow ID & Условие match & Действие \\
+        \hline
+        \texttt{rodionov-s1-1to2} & s1, входной порт 1 & output 2 \\
+        \texttt{rodionov-s1-2to1} & s1, входной порт 2 & output 1 \\
+        \texttt{rodionov-s2-to-h2-ip} / \texttt{-arp} & s2, порт 2, адрес назначения h2 & output 1 \\
+        \texttt{rodionov-s2-to-h3-ip} / \texttt{-arp} & s2, порт 2, адрес назначения h3 & output 3 \\
+        \texttt{rodionov-s2-1to2} & s2, входной порт 1 & output 2 \\
+        \texttt{rodionov-s2-3to2} & s2, входной порт 3 & output 2 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Для каждого хоста на s2 созданы отдельные правила IPv4 и ARP по адресу назначения. После установки потоков ping h1--h2 и h1--h3 завершился успешно: по три ответа из трёх. Путь h2--h3 не был настроен и оставался недоступен в режиме \texttt{secure}. Счётчики OVS для потоков пересылки увеличились.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{03-proactive-flow.png}
+    \caption{Успешная проактивная пересылка, отсутствие правила для h2--h3 и счётчики потоков.}
+\end{figure}
+
+\section*{6. Config и operational хранилища ODL}
+
+Config datastore хранит заданное контроллеру состояние; operational inventory отражает состояние, полученное от устройства. Различие было проверено удалением потока \texttt{rodionov-s1-1to2} непосредственно на коммутаторе командой \texttt{ovs-ofctl}. Запись осталась в config ODL, исчезла из operational inventory, и ping h1--h2 перестал проходить. Немедленного автоматического возврата правила не произошло.
+
+Повторная установка потока через RESTCONF вернула правило на коммутатор (ответ HTTP 204) и восстановила ping. Таким образом, желаемое состояние в config не означало, что запись уже присутствует в operational состоянии устройства.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{09-direct-delete-flow.png}
+    \caption{Удаление потока непосредственно на OVS: запись остаётся в config, но отсутствует в operational.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{10-flow-restored-via-odl.png}
+    \caption{Повторная установка потока через ODL и восстановление связности h1--h2.}
+\end{figure}
+
+\section*{7. ACL и статистика потоков}
+
+На s1 было установлено правило \texttt{rodionov-acl-icmp-h3} с приоритетом 553, то есть $500 + N$. Оно совпадало с IPv4 ICMP-трафиком от h1 к адресу h3 и отбрасывало пакет. Более высокий приоритет позволял ACL обрабатываться раньше базовых правил пересылки.
+
+При активном ACL ping h1--h3 потерял два пакета из двух. HTTP-запрос к серверу на h3 вернул код 200, а ping h1--h2 успешно получил два ответа из двух. Счётчики OVS и operational flow table ODL показали для ACL 2 пакета и 196 байт. Прямой endpoint статистики из методички вернул \texttt{data-missing}; те же счётчики были прочитаны из operational таблицы \texttt{flow-node-inventory:table=0}.
+
+После удаления ACL через RESTCONF (HTTP 204) ping h1--h3 снова проходил.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{04-acl-active.png}
+    \caption{ACL блокирует ICMP от h1 к h3; HTTP и связность h1--h2 работают.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{05-acl-removed.png}
+    \caption{Удаление ACL и восстановление ping h1--h3.}
+\end{figure}
+
+\section*{8. Отказ контроллера в режиме secure}
+
+После остановки ODL оба коммутатора сохраняли установленное состояние flows при режиме \texttt{secure}. Ping h1--h2 прошёл (3/3), поскольку нужные потоки уже были в таблицах коммутаторов. Ping h2--h3 не прошёл (0/2), так как соответствующий путь не был настроен.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{06-controller-down-secure.png}
+    \caption{Состояние коммутаторов и трафика после остановки контроллера в режиме secure.}
+\end{figure}
+
+\section*{9. Отказ контроллера в режиме standalone}
+
+При остановленном ODL коммутаторы были переведены в режим \texttt{standalone}. В ходе переключения явные flows исчезли из таблиц OVS, после чего заработала автономная L2-коммутация. Ping h2--h3 прошёл (3/3), хотя для этой пары проактивные потоки не создавались; ping h1--h2 также прошёл (2/2).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{07-controller-down-standalone.png}
+    \caption{Автономная L2-связность в режиме standalone при остановленном ODL.}
+\end{figure}
+
+\section*{10. Возврат контроллера и reconciliation}
+
+Перед запуском ODL коммутаторы были возвращены в режим \texttt{secure}. После восстановления контроллера оба OVS снова подключились, а сохранённые в config потоки появились на устройствах в ходе reconciliation. Reconciliation --- это согласование состояния коммутатора с конфигурацией контроллера. После восстановления ODL ping h1--h3 прошёл (3/3).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{08-controller-restored.png}
+    \caption{Возврат ODL, повторное подключение коммутаторов и восстановление потоков.}
+\end{figure}
+
+\section*{11. Финальная проверка лабораторной работы}
+
+В финальной проверке все шесть контейнеров находились в состоянии running. Оба коммутатора показывали \texttt{is\_connected: true} и \texttt{fail\_mode: secure}. Инвентарь ODL содержал \texttt{openflow:1} и \texttt{openflow:2}. На s2 для потоков к адресам \texttt{10.53.4.2} и \texttt{10.53.4.3} были ненулевые счётчики. Финальный ping h1--h3 завершился двумя ответами из двух без потерь.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{11-final-artifact.png}
+    \caption{Финальный артефакт: подключение OVS к ODL, инвентарь, счётчики и успешный ping.}
+\end{figure}
+
+\section*{Ответы на контрольные вопросы}
+
+\textbf{1. Как называется схема, в которой управление идёт через management-сеть? Почему её применяют в production?}
+
+Это out-of-band management, или внеполосное управление. Управляющий трафик отделён от пользовательской плоскости данных. Это помогает сохранить административный доступ при ошибке или отказе data plane и не заставляет management-трафик конкурировать с пользовательским.
+
+\textbf{2. Что делает table-miss-enforcer?}
+
+Приложение задаёт table-miss обработку и отправляет неизвестные таблице пакеты контроллеру. Оно не содержит правил обычной L2-пересылки, поэтому для связи хостов требуются дополнительные flows или приложение коммутации.
+
+\textbf{3. Почему до установки потоков ping не проходил?}
+
+В режиме \texttt{secure} OVS не пересылает кадры без совпавшего правила. Table-miss мог передать такой кадр контроллеру, однако ODL не является IP-шлюзом и не отвечает на ICMP от имени хоста назначения.
+
+\textbf{4. Чем отличаются config- и operational-хранилища ODL? Что происходит при удалении flow непосредственно на switch?}
+
+Config хранит желаемую конфигурацию, а operational показывает состояние устройства. При прямом удалении запись осталась в config, но исчезла из operational; трафик, требующий этой записи, перестал проходить. Немедленного восстановления не произошло. Повторный PUT через ODL восстановил flow.
+
+\textbf{5. Какой режим безопаснее и какой лучше сохраняет доступность? Что такое reconciliation?}
+
+Режим \texttt{secure} безопаснее для сохранения политики потоков: коммутатор не начинает автономную пересылку при потере контроллера, а уже установленные flows продолжают работать. Режим \texttt{standalone} в данном опыте обеспечил простую L2-связность при отказе ODL, но явные controller flows исчезли и такая пересылка может обойти заданную ими политику. Reconciliation --- согласование состояния устройства с config datastore контроллера; после возврата ODL сохранённые потоки были установлены снова.
+
+\section*{Наиболее важные результаты}
+
+В ходе лабораторной работы были установлены следующие результаты:
+\begin{enumerate}
+    \item Развёрнуты OpenDaylight, два OVS-коммутатора и три Linux-хоста; OVS подключены к ODL по OpenFlow 1.3.
+    \item В инвентаре ODL обнаружены узлы \texttt{openflow:1} и \texttt{openflow:2}.
+    \item Установлены восемь проактивных потоков с префиксом \texttt{rodionov-}; после этого h1 достигал h2 и h3.
+    \item Проверен ACL с приоритетом 553: ICMP к h3 блокировался, HTTP оставался доступным, счётчик достиг двух пакетов.
+    \item Наблюдалось различие config и operational после прямого удаления flow; повторный PUT через ODL восстановил пересылку.
+    \item При отказе ODL режим secure сохранил существующие flows, а standalone переключил OVS на автономную L2-коммутацию.
+    \item После возврата контроллера reconciliation восстановил потоки; финальная связность h1--h3 подтверждена без потерь.
+\end{enumerate}
+
+Необязательное бонусное задание по reactive L2 switching не выполнялось.
+
+\chapter{Заключение}
+
+В ходе лабораторной работы была развёрнута SDN-топология из двух коммутаторов Open vSwitch, контроллера OpenDaylight и трёх Linux-хостов. Коммутаторы подключались к контроллеру через отдельную management-сеть по OpenFlow 1.3. Через RESTCONF были установлены проактивные потоки с персональным префиксом идентификаторов, обеспечившие передачу трафика между h1 и хостами h2 и h3.
+
+С помощью правила с приоритетом 553 была проверена фильтрация ICMP-трафика от h1 к h3. Удаление потока напрямую на коммутаторе подтвердило различие между config и operational состояниями ODL. Проверка отказа контроллера показала, что secure сохраняет ранее установленные правила, тогда как standalone обеспечивает автономную L2-связность после перехода к независимой коммутации. После возврата ODL потоки были восстановлены в ходе reconciliation. Итоговая проверка подтвердила соединение коммутаторов с контроллером, наличие потоков и успешную передачу пакетов от h1 к h3.
+
+\end{document}

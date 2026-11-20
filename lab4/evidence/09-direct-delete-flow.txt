@@ -1,0 +1,18 @@
+=== Strictly delete s1 ingress-1 forwarding flow ===
+
+=== s1 table after direct deletion ===
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=83.634s, table=0, n_packets=27, n_bytes=2188, priority=200,in_port=2 actions=output:1
+ cookie=0xa, duration=83.552s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=0 actions=CONTROLLER:65535
+
+=== ODL config datastore still contains flow? ===
+rodionov-s1-1to2
+
+=== ODL operational datastore flow record ===
+
+=== h1 -> h2 while switch flow is deleted ===
+PING 10.53.4.2 (10.53.4.2) 56(84) bytes of data.
+
+--- 10.53.4.2 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1060ms
+

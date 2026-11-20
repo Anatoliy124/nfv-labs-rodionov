@@ -1,0 +1,124 @@
+ЛР4 / этапы 1–2.4
+Время: 19.11.2026 23:02:52
+Пользователь: anantoliy@anantoliy-RLEF-XX
+
+=== containerlab inspect ===
+23:02:52 INFO Parsing & checking topology file=lab4.clab.yml
+[1m╭[0m[1m──────────────────────[0m[1m┬[0m[1m────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m────────────────[0m[1m╮[0m
+[1m│[0m[1m         Name         [0m[1m│[0m[1m   Kind/Image   [0m[1m│[0m[1m  State  [0m[1m│[0m[1m IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m──────────────────────[0m[1m┼[0m[1m────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m────────────────[0m[1m┤[0m
+│ clab-rodionov-l4-h1  │ linux          │ running │ 10.104.53.2    │
+│                      │ lab-tools:1.0  │         │ N/A            │
+├──────────────────────┼────────────────┼─────────┼────────────────┤
+│ clab-rodionov-l4-h2  │ linux          │ running │ 10.104.53.3    │
+│                      │ lab-tools:1.0  │         │ N/A            │
+├──────────────────────┼────────────────┼─────────┼────────────────┤
+│ clab-rodionov-l4-h3  │ linux          │ running │ 10.104.53.4    │
+│                      │ lab-tools:1.0  │         │ N/A            │
+├──────────────────────┼────────────────┼─────────┼────────────────┤
+│ clab-rodionov-l4-odl │ linux          │ running │ 10.104.53.100  │
+│                      │ odl:chromium   │         │ N/A            │
+├──────────────────────┼────────────────┼─────────┼────────────────┤
+│ clab-rodionov-l4-s1  │ linux          │ running │ 10.104.53.11   │
+│                      │ ovs-lab:latest │         │ N/A            │
+├──────────────────────┼────────────────┼─────────┼────────────────┤
+│ clab-rodionov-l4-s2  │ linux          │ running │ 10.104.53.12   │
+│                      │ ovs-lab:latest │         │ N/A            │
+╰──────────────────────┴────────────────┴─────────┴────────────────╯
+
+=== OVS s1 controller and ports ===
+fee9a737-2363-44fe-82cf-ab96cbe24d64
+    Bridge br0
+        Controller "tcp:10.104.53.100:6653"
+            is_connected: true
+        fail_mode: secure
+        datapath_type: netdev
+        Port eth2
+            Interface eth2
+        Port br0
+            Interface br0
+                type: internal
+        Port eth1
+            Interface eth1
+OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001
+n_tables:254, n_buffers:0
+capabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS
+OFPST_PORT_DESC reply (OF1.3) (xid=0x3):
+ 1(eth1): addr:aa:c1:ab:7c:a8:19
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ 2(eth2): addr:aa:c1:ab:4f:49:1e
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ LOCAL(br0): addr:ca:f0:ab:bf:a2:4d
+     config:     PORT_DOWN
+     state:      LINK_DOWN
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+OFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0
+
+=== OVS s2 controller and ports ===
+aacd059c-aa74-4916-a8d7-0c416d5ddbeb
+    Bridge br0
+        Controller "tcp:10.104.53.100:6653"
+            is_connected: true
+        fail_mode: secure
+        datapath_type: netdev
+        Port br0
+            Interface br0
+                type: internal
+        Port eth2
+            Interface eth2
+        Port eth1
+            Interface eth1
+        Port eth3
+            Interface eth3
+OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002
+n_tables:254, n_buffers:0
+capabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS
+OFPST_PORT_DESC reply (OF1.3) (xid=0x3):
+ 1(eth1): addr:aa:c1:ab:2e:20:93
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ 2(eth2): addr:aa:c1:ab:10:8c:40
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ 3(eth3): addr:aa:c1:ab:5d:82:ac
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ LOCAL(br0): addr:0e:1a:a4:8f:1e:44
+     config:     PORT_DOWN
+     state:      LINK_DOWN
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+OFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0
+
+=== ODL feature status ===
+odl-openflowplugin-app-table-miss-enforcer                      | 1.0.0            | x        | Started | odl-openflowplugin-app-table-miss-enforcer                      | OpenDaylight :: Openflow Plugin :: Application -
+odl-openflowplugin-flow-services-rest                           | 1.0.0            | x        | Started | odl-openflowplugin-flow-services-rest                           | OpenDaylight :: Openflow Plugin :: Flow Services
+odl-restconf-openapi                                            | 11.0.0           | x        | Started | odl-netconf-11.0.0                                              | OpenDaylight :: RESTCONF :: OPENAPI
+
+=== ODL inventory ===
+["openflow:1","openflow:2"]
+
+=== pre-flow connectivity (expected to fail) ===
+PING 10.53.4.2 (10.53.4.2) 56(84) bytes of data.
+
+--- 10.53.4.2 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1018ms
+
+PING 10.53.4.3 (10.53.4.3) 56(84) bytes of data.
+
+--- 10.53.4.3 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1003ms
+

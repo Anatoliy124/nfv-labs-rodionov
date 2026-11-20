@@ -1,0 +1,18 @@
+=== Remove ACL from ODL config ===
+DELETE rodionov-acl-icmp-h3: 204
+
+=== Ping h1 -> h3 after ACL removal (expected success) ===
+PING 10.53.4.3 (10.53.4.3) 56(84) bytes of data.
+64 bytes from 10.53.4.3: icmp_seq=1 ttl=64 time=0.988 ms
+64 bytes from 10.53.4.3: icmp_seq=2 ttl=64 time=3.21 ms
+64 bytes from 10.53.4.3: icmp_seq=3 ttl=64 time=2.89 ms
+
+--- 10.53.4.3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 0.988/2.362/3.206/0.980 ms
+
+=== s1 active flows after ACL removal ===
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=106.509s, table=0, n_packets=22, n_bytes=1714, priority=200,in_port=1 actions=output:2
+ cookie=0x0, duration=106.471s, table=0, n_packets=45, n_bytes=4442, priority=200,in_port=2 actions=output:1
+ cookie=0xa, duration=304.171s, table=0, n_packets=49, n_bytes=3877, send_flow_rem priority=0 actions=CONTROLLER:65535

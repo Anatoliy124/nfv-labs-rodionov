@@ -1,0 +1,16 @@
+
+=== Restored s1 ingress-1 flow ===
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=0.480s, table=0, n_packets=0, n_bytes=0, priority=200,in_port=1 actions=output:2
+ cookie=0x0, duration=0.427s, table=0, n_packets=29, n_bytes=2358, priority=200,in_port=2 actions=output:1
+ cookie=0xa, duration=98.145s, table=0, n_packets=2, n_bytes=196, send_flow_rem priority=0 actions=CONTROLLER:65535
+
+=== h1 -> h2 after reinstall through ODL ===
+PING 10.53.4.2 (10.53.4.2) 56(84) bytes of data.
+64 bytes from 10.53.4.2: icmp_seq=1 ttl=64 time=0.978 ms
+64 bytes from 10.53.4.2: icmp_seq=2 ttl=64 time=1.06 ms
+64 bytes from 10.53.4.2: icmp_seq=3 ttl=64 time=1.11 ms
+
+--- 10.53.4.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 0.978/1.047/1.107/0.053 ms

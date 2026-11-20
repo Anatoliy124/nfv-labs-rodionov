@@ -1,0 +1,65 @@
+ЛР4 / топология и control plane
+Время: 19.11.2026 23:45:08 MSK
+Пользователь: anantoliy@anantoliy-RLEF-XX
+STUDENT=rodionov N=53
+
+=== Management network endpoints ===
+clab-rodionov-l4-odl 10.104.53.100/24
+clab-rodionov-l4-h1 10.104.53.2/24
+clab-rodionov-l4-s1 10.104.53.11/24
+clab-rodionov-l4-s2 10.104.53.12/24
+clab-rodionov-l4-h3 10.104.53.4/24
+clab-rodionov-l4-h2 10.104.53.3/24
+
+=== ODL OpenFlow inventory ===
+openflow:1
+openflow:2
+
+=== s1 OpenFlow ports ===
+OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001
+n_tables:254, n_buffers:0
+capabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS
+OFPST_PORT_DESC reply (OF1.3) (xid=0x3):
+ 1(eth1): addr:aa:c1:ab:7c:a8:19
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ 2(eth2): addr:aa:c1:ab:4f:49:1e
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ LOCAL(br0): addr:ca:f0:ab:bf:a2:4d
+     config:     PORT_DOWN
+     state:      LINK_DOWN
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+OFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0
+
+=== s2 OpenFlow ports ===
+OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002
+n_tables:254, n_buffers:0
+capabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS
+OFPST_PORT_DESC reply (OF1.3) (xid=0x3):
+ 1(eth1): addr:aa:c1:ab:2e:20:93
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ 2(eth2): addr:aa:c1:ab:10:8c:40
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ 3(eth3): addr:aa:c1:ab:5d:82:ac
+     config:     0
+     state:      LIVE
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+ LOCAL(br0): addr:0e:1a:a4:8f:1e:44
+     config:     PORT_DOWN
+     state:      LINK_DOWN
+     current:    10GB-FD COPPER
+     speed: 10000 Mbps now, 0 Mbps max
+OFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0
