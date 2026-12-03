@@ -1,0 +1,25 @@
+RouterOS WireGuard peer state
+2026-12-03 18:47:44 MSK
+[
+  {
+    ".id": "*1",
+    "allowed-address": "10.53.254.2/32,10.53.200.0/24",
+    "client-allowed-address": "",
+    "client-endpoint": "",
+    "current-endpoint-address": "100.64.2.2",
+    "current-endpoint-port": "13053",
+    "disabled": "false",
+    "dynamic": "false",
+    "endpoint-address": "100.64.2.2",
+    "endpoint-port": "13053",
+    "interface": "wg-br",
+    "last-handshake": "1m14s",
+    "name": "peer1",
+    "persistent-keepalive": "25s",
+    "preshared-key": "",
+    "private-key": "",
+    "public-key": "MF9NzX1h+I4VdwmH2nFKn2bXcoTUeKUgGV7stXWSTGc=",
+    "rx": "2892",
+    "tx": "2184"
+  }
+]

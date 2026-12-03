@@ -1,0 +1,31 @@
+ЛР5: Rodionov, ИСУ 409453, N=53
+Время: 2026-12-03 18:45:27 MSK
+
+Identity:
+/system identity set name=hq-rodionov
+/system identity set name=br-rodionov
+
+eBGP:
+RIB entries 4, using 512 bytes of memory
+Peers 1, using 24 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+10.53.1.2       4      65153        27        30        7    0    0 00:10:40            2        3 N/A
+
+Total number of neighbors 1
+
+BGP routes on dc1:
+
+IPv4 unicast VRF default:
+B>* 0.0.0.0/0 [20/0] via 10.53.1.2, Ethernet4, weight 1, 00:10:40
+B>* 10.53.200.0/24 [20/0] via 10.53.1.2, Ethernet4, weight 1, 00:10:40
+
+Branch to DC:
+
+--- 10.53.100.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 6.663/9.581/12.499/2.918 ms
+
+DC to ISP HTTP:
+HTTP 200
+100.64.1.2 - - [03/Dec/2026 15:45:28] "GET / HTTP/1.1" 200 -

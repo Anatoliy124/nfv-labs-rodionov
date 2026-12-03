@@ -1,0 +1,7 @@
+Outside-to-inside test: ISP to srv1
+2026-12-03 18:39:52 MSK
+PING 10.53.100.10 (10.53.100.10) 56(84) bytes of data.
+
+--- 10.53.100.10 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1039ms
+

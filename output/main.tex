@@ -1,0 +1,461 @@
+% !TeX program = xelatex
+\documentclass[14pt]{extreport}
+\hoffset 0pt
+\voffset 0pt
+
+\RequirePackage[
+  a4paper, includehead, includefoot, mag=1000,
+  headsep=0mm, headheight=0mm,
+  left=25mm, right=15mm, top=20mm, bottom=20mm
+]{geometry}
+
+\RequirePackage{iftex}
+\ifPDFTeX
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T2A]{fontenc}
+\else
+\RequirePackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+\fi
+\RequirePackage[russian]{babel}
+
+\RequirePackage[unicode]{hyperref}
+\RequirePackage{pdfpages}
+\RequirePackage[nottoc]{tocbibind}
+
+\RequirePackage[onehalfspacing]{setspace} %"умное" расстояние между строк - установить 1.5 интервала от нормального
+\RequirePackage{cite}  %"умные" библиографические ссылки (сортировка и сжатие)
+\RequirePackage{indentfirst} %делать отступ в начале параграфа
+\RequirePackage{enumerate}  %создание и автоматическая нумерация списков
+\RequirePackage{longtable} % Длинные таблицы
+\RequirePackage{multirow,makecell,array} % Улучшенное форматирование таблиц
+\RequirePackage{graphicx} \graphicspath{{fig/}}
+\RequirePackage{float}
+\RequirePackage{pdflscape} % Для включения альбомных страниц
+
+\ifPDFTeX \renewcommand{\rmdefault}{ftm}\fi
+\ifPDFTeX \renewcommand{\sfdefault}{far}\fi
+\sloppy % Избавляемся от переполнений
+\clubpenalty=10000 % Запрещаем разрыв страницы после первой строки абзаца
+\widowpenalty=10000 % Запрещаем разрыв страницы после последней строки абзаца
+\righthyphenmin=2 % Минимальное число символов при переносе - 2.
+
+\RequirePackage{fancyvrb}
+
+\RequirePackage{amssymb,amsmath,amsfonts,latexsym}
+\ifPDFTeX\RequirePackage{mathtext}\fi %расширенные наборы  математических символов
+
+\RequirePackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{theorem}{Теорема}
+\newtheorem{proposition}[theorem]{Предложение}
+\newtheorem{corollary}[theorem]{Следствие}
+\newtheorem{lemma}[theorem]{Лемма}
+\newtheorem{definition}[theorem]{Определение}
+\newtheorem{example}[theorem]{Пример}
+\newtheorem{remark}[theorem]{Замечание}
+
+\RequirePackage[tableposition=top]{caption}
+\DeclareCaptionLabelFormat{gostfigure}{Рисунок #2}
+\DeclareCaptionLabelFormat{gosttable}{}
+\DeclareCaptionLabelSeparator{gost}{~---~}
+\captionsetup[figure]{labelformat=gostfigure, labelsep=gost}
+\captionsetup[table]{labelformat=gosttable, labelsep=gost,justification=justified,singlelinecheck=off}
+
+\RequirePackage{fancyhdr}
+\pagestyle{fancyplain}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhf{}
+\cfoot{\fancyplain{}{\thepage}}
+
+\fancypagestyle{plain}{ 
+    \fancyhf{}
+    \cfoot{\thepage}}
+    
+
+\addtocontents{toc}{\protect\thispagestyle{fancyplain}}
+
+\setcounter{page}{1}
+
+\RequirePackage{titlesec}
+\titleformat{\chapter}[block] 
+	{\normalsize\bfseries\centering}
+	{\thechapter}
+	{1em}{}
+	
+\titleformat{\section}[block] 
+	{\normalsize\bfseries\centering}
+	{\thesection}
+	{1em}{}
+	
+\titleformat{\subsection}[block] 
+	{\normalsize\bfseries\centering}
+	{\thesubsection}
+	{1em}{}
+
+\titleformat{\paragraph}[block] 
+	{\normalsize\bfseries\centering}
+	{\thesection}
+	{1em}{}
+
+	
+\titlespacing{\chapter}{\parindent}{-30pt}{8pt}
+\titlespacing{\section}{\parindent}{*4}{*4}
+\titlespacing{\subsection}{\parindent}{*4}{*4}
+\titlespacing{\paragraph}{\parindent}{*4}{*4}
+
+\addto\captionsrussian{%
+  \renewcommand\contentsname{CОДЕРЖАНИЕ}
+  \renewcommand\appendixname{ПРИЛОЖЕНИЕ}
+  \renewcommand\bibname{\hfil{}СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ\hfil{}}
+}
+
+\RequirePackage{enumitem}
+\makeatletter
+    \AddEnumerateCounter{\asbuk}{\@asbuk}{м)}
+\makeatother
+\setlist{nolistsep}
+\renewcommand{\labelitemi}{-}
+
+\RequirePackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hspace{0.38\textwidth} \bfseries\MakeUppercase}
+\renewcommand{\cftbeforetoctitleskip}{-1em}
+\renewcommand{\cftaftertoctitle}{\mbox{}\hfill \\ \mbox{}\hfill{\footnotesize Стр.}\vspace{-2.5em}}
+\renewcommand{\cftchapfont}{\normalsize\bfseries}
+\renewcommand{\cftsecfont}{\hspace{31pt}}
+\renewcommand{\cftsubsecfont}{\hspace{11pt}}
+\renewcommand{\cftbeforechapskip}{1em}
+\renewcommand{\cftparskip}{-1mm}
+\renewcommand{\cftdotsep}{1}
+\renewcommand{\cftchapdotsep}{\cftdotsep}
+\setcounter{tocdepth}{2} % задать глубину оглавления — до subsection включительно
+
+\newcommand{\likechapterheading}[1]{
+    \clearpage
+    \begin{center}
+    \textbf{\MakeUppercase{#1}}
+    \end{center}}
+
+\newcommand{\abbreviations}{\likechapterheading{ОБОЗНАЧЕНИЯ И СОКРАЩЕНИЯ}\addcontentsline{toc}{chapter}{ОБОЗНАЧЕНИЯ И СОКРАЩЕНИЯ}}
+\newcommand{\definitions}{\likechapterheading{ОПРЕДЕЛЕНИЯ}\addcontentsline{toc}{chapter}{ОПРЕДЕЛЕНИЯ}}
+\newcommand{\abbrevdef}{\likechapterheading{ОПРЕДЕЛЕНИЯ, ОБОЗНАЧЕНИЯ И СОКРАЩЕНИЯ}\addcontentsline{toc}{chapter}{ОПРЕДЕЛЕНИЯ, ОБОЗНАЧЕНИЯ И СОКРАЩЕНИЯ}}
+\newcommand{\intro}{\likechapterheading{ВВЕДЕНИЕ}\addcontentsline{toc}{chapter}{ВВЕДЕНИЕ}}
+\newcommand{\conclusions}{\likechapterheading{ЗАКЛЮЧЕНИЕ}\addcontentsline{toc}{chapter}{ЗАКЛЮЧЕНИЕ}}
+
+\makeatletter
+  \renewcommand{\@biblabel}[1]{#1.} % Заменяем библиографию с квадратных скобок на точку:
+\makeatother
+
+\ifPDFTeX \renewcommand{\rmdefault}{cmr}\fi
+
+\ifPDFTeX \renewcommand{\sfdefault}{cmss}\fi
+
+\ifPDFTeX \renewcommand{\ttdefault}{cmtt}\fi
+
+\makeatletter
+\newcommand\appendix@chapter[1]{%
+  \renewcommand{\@makeschapterhead}[1]{\@makechapterhead{#1}}%
+  \renewcommand{\thechapter}{\Asbuk{chapter}}%
+  \refstepcounter{chapter}%
+  \orig@chapter*{\appendixname~\thechapter~#1}%
+  \addcontentsline{toc}{chapter}{\appendixname~\thechapter~~#1}%
+}
+\let\orig@chapter\chapter
+\g@addto@macro\appendix{\let\chapter\appendix@chapter}
+\makeatother
+
+\newcommand{\Appendix}{
+\appendix
+\singlespacing
+\renewcommand\thechapter{\Asbuk{chapter}}
+\titleformat{\chapter}[display]
+	{\filcenter}
+	{\centering\MakeUppercase{\appendixname} \thechapter}
+	{8pt}
+	{\bfseries}{}
+}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\graphicspath{{./}{lam5_vsf/}{report-figures/}{../lab5/report-figures/}}
+\hypersetup{hidelinks,pdftitle={ЛР5. MikroTik CHR как виртуальный пограничный маршрутизатор},pdfauthor={А. А. Родионов}}
+\lstset{basicstyle=\ttfamily\fontsize{9}{11}\selectfont,columns=fullflexible,
+breaklines=true,breakatwhitespace=false,keepspaces=true,showstringspaces=false,aboveskip=.5em,belowskip=.5em}
+\begin{document}
+% Готовый титульный лист ЛР5 подключается без изменения его содержимого.
+\IfFileExists{vsf5tit.docx_0.pdf}{\includepdf[pages=-,pagecommand={}]{vsf5tit.docx_0.pdf}}{}
+\pagestyle{plain}
+\tableofcontents
+\chapter{Цель работы}
+Изучить работу MikroTik CHR в роли виртуального пограничного маршрутизатора предприятия (vCPE). На стенде требовалось связать ЦОД и головной офис по eBGP, обеспечить доступ сервера к сервису провайдера через NAT, ограничить входящий транзит и подключить филиал по WireGuard. Для проверки программного управления использовался REST API RouterOS.
+
+\chapter{Ход работы}
+\section*{1. Создание и развёртывание топологии}
+Стенд описан в файле \texttt{lab5.clab.yml}. В состав топологии входят два маршрутизатора MikroTik CHR, один коммутатор SONiC и три Linux-узла. Сервер \texttt{srv1} подключён к SONiC \texttt{dc1}. Трафик за пределы ЦОД проходит через головной маршрутизатор \texttt{hq}. Узел \texttt{isp} соединяет два WAN-сегмента и обслуживает HTTP-запросы по адресу 198.51.100.1. Рабочая станция \texttt{pcb} использует маршрутизатор \texttt{br} как шлюз филиала.
+\begin{figure}[H]
+    \centering
+    \begingroup\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{ccccc}
+      \fbox{\strut srv1} & --- & \fbox{\strut dc1} & --- eBGP --- & \fbox{\strut hq} \\
+       & & & & \rule{0.4pt}{1.2em} \\
+       & & & & 100.64.1.0/30 \\
+       & & & & \rule{0.4pt}{1.2em} \\
+      \fbox{\strut pcb} & --- & \fbox{\strut br} & --- 100.64.2.0/30 --- & \fbox{\strut isp}
+    \end{tabular}
+    \par\smallskip
+    Туннель WireGuard: \texttt{hq} (10.53.254.1) --- \texttt{br} (10.53.254.2).
+    \endgroup
+    \caption{Соединения узлов стенда и адреса туннеля WireGuard между офисами.}
+\end{figure}
+\section*{2. Персональные параметры и адресация}
+\begin{table}[H]
+    \centering\small
+    \caption{Индивидуальные параметры стенда.}
+\begin{tabular}{|l|l|}\hline
+Параметр & Значение\\\hline
+Студент, ИСУ & Родионов А. А., 409453\\
+Идентификатор стенда, вариант & \texttt{rodionov}, $N=53$\\
+Имена CHR & \texttt{hq-rodionov}, \texttt{br-rodionov}\\
+Сеть управления & 10.105.53.0/24\\
+Сети ЦОД и филиала & 10.53.100.0/24 и 10.53.200.0/24\\
+Канал eBGP & 10.53.1.0/30\\
+Автономные системы & dc1: 65053, HQ: 65153\\
+Туннель, порт & 10.53.254.0/30, UDP 13053\\\hline
+\end{tabular}
+\end{table}
+\noindent Репозиторий работы: \href{https://github.com/Anatoliy124/nfv-labs-rodionov}{\texttt{Anatoliy124/nfv-labs-rodionov} (GitHub)}.
+
+\begin{table}[H]
+    \centering\small
+    \caption{Адреса интерфейсов в сети данных.}
+\begin{tabular}{|l|l|l|}\hline
+Сегмент & Первый узел & Второй узел\\\hline
+ЦОД, /24 & srv1: 10.53.100.10 & dc1: 10.53.100.1\\
+Канал eBGP, /30 & dc1: 10.53.1.1 & hq: 10.53.1.2\\
+WAN головного офиса, /30 & hq: 100.64.1.2 & isp: 100.64.1.1\\
+WAN филиала, /30 & br: 100.64.2.2 & isp: 100.64.2.1\\
+Филиал, /24 & pcb: 10.53.200.10 & br: 10.53.200.1\\
+WireGuard, /30 & hq: 10.53.254.1 & br: 10.53.254.2\\\hline
+\end{tabular}
+\end{table}
+
+\section*{3. Адресация головного офиса}
+Идентификатор CHR изменён на \texttt{hq-rodionov}. Порт \texttt{ether2} получил адрес линии к ЦОД, а \texttt{ether3} --- адрес WAN. Шлюз по умолчанию указывает на провайдера 100.64.1.1. После настройки провайдер ответил на все три ICMP-запроса. Интерфейс \texttt{wg-br} получил внутренний адрес туннеля 10.53.254.1/30.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{hq-identity-addresses.png}
+    \caption{Имя HQ, адреса четырёх интерфейсов и проверка связи с ближним узлом провайдера.}
+\end{figure}
+
+\section*{4. Адресация филиала}
+На \texttt{br-rodionov} порт \texttt{ether2} соединён с провайдером, а \texttt{ether3} служит шлюзом для \texttt{pcb}. Маршрут по умолчанию направлен через 100.64.2.1. На этом участке также получены три ответа из трёх. Интерфейсу \texttt{wg-hq} назначен второй адрес туннеля, 10.53.254.2/30.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{br-identity-addresses.png}
+    \caption{Проверка имени и адресов BR. Узел 100.64.2.1 доступен со стороны филиала.}
+\end{figure}
+
+\section*{5. Обмен маршрутами между SONiC и RouterOS}
+На \texttt{dc1} запущен FRR. Сеть ЦОД объявлена соседу 10.53.1.2. На HQ задан сосед 10.53.1.1 из AS~65053. Флаг \texttt{E} в выводе RouterOS означает установленную сессию eBGP. Запись \texttt{DAb} подтверждает, что HQ получил активный маршрут 10.53.100.0/24 через \texttt{dc1}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{hq-bgp.png}
+    \caption{Настройка FRR и проверка eBGP на HQ. В таблице RouterOS появился префикс ЦОД.}
+\end{figure}
+Для обратного направления HQ объявляет маршрут по умолчанию при условии \texttt{if-installed}. На \texttt{dc1} предварительно удалён конкурирующий маршрут через интерфейс управления.
+
+\section*{6. Доступ к HTTP-сервису через NAT}
+Правило \texttt{masquerade} в цепочке \texttt{srcnat} применяется при выходе через \texttt{ether3} головного маршрутизатора. Запрос отправлен с сервера 10.53.100.10 к 198.51.100.1. Клиент получил HTTP~200, а сервер провайдера записал адрес источника 100.64.1.2. Совпадение источника с WAN-адресом HQ подтверждает трансляцию.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{nat-http.png}
+    \caption{Ответ сервера и строка журнала ISP для одного HTTP-запроса.}
+\end{figure}
+
+\section*{7. Проверка межсетевого экрана}
+Цепочка \texttt{input} обрабатывает обращения к самому HQ. В ней разрешены управление через \texttt{ether1}, ICMP, eBGP от \texttt{dc1} и WireGuard от WAN-адреса филиала. Цепочка \texttt{forward} разрешает новые соединения из ЦОД к ISP. Ответы пропускает правило \texttt{established,related}. Для остальных направлений действует завершающий \texttt{drop}.
+
+На ISP задан маршрут к сети ЦОД через HQ. Два ICMP-запроса с ISP к \texttt{srv1} остались без ответа. Счётчик \texttt{default deny forward} вырос с 4 до 6 пакетов, с 336 до 504 байт. При этом исходящий HTTP-запрос из ЦОД завершился кодом 200.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{firewall.png}
+    \caption{Проверка в двух направлениях и прирост счётчика блокировки на два пакета.}
+\end{figure}
+
+\section*{8. Туннель WireGuard и анонс сети филиала}
+На CHR созданы пиры с публичными ключами противоположных сторон. Внешние адреса пиров --- 100.64.1.2 и 100.64.2.2, порт --- UDP~13053. На HQ сеть 10.53.200.0/24 направлена через \texttt{wg-br}, на BR сеть 10.53.100.0/24 направлена через \texttt{wg-hq}. Перед завершающим запретом HQ добавлены разрешения пересылки между туннелем и ЦОД.
+
+На HQ создан список \texttt{to-dc} с сетью филиала. Параметр \texttt{output.network} связывает этот список с BGP-соседом. FRR получил от HQ два префикса: маршрут по умолчанию и более специфичный маршрут 10.53.200.0/24. Следующий узел для обоих --- 10.53.1.2.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{bgp-routes.png}
+    \caption{Два принятых префикса в сводке FRR и два выбранных маршрута через Ethernet4.}
+\end{figure}
+
+\section*{9. Сквозная связность и захват на провайдере}
+С рабочей станции \texttt{pcb} отправлены три ICMP-запроса к \texttt{srv1}. Получены три ответа. На HQ у пира видны недавний обмен ключами (\texttt{last-handshake=33s}) и счётчики \texttt{rx=840}, \texttt{tx=1288} байт.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{wireguard.png}
+    \caption{Доступность сервера из филиала и состояние пира на HQ.}
+\end{figure}
+
+Для сравнения внутреннего и внешнего трафика на \texttt{eth2} провайдера запущен \texttt{tcpdump} с фильтром \texttt{udp port 13053 or icmp}. Одновременно с \texttt{pcb} отправлены два запроса к серверу. В захват попали четыре UDP-дейтаграммы по 128 байт между WAN-адресами головного офиса и филиала. В выводе \texttt{ping} указан внутренний адрес 10.53.100.10, а в заголовках пакетов на линии провайдера видны только внешние адреса пиров.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{wireguard-tcpdump.png}
+    \caption{Одновременный ping между площадками и захват внешних пакетов WireGuard на ISP.}
+\end{figure}
+
+\section*{10. Управление через REST API}
+На время опыта на HQ включён сервис \texttt{www}. Запросы передавались через сеть управления. GET вернул имя \texttt{hq-rodionov}, адреса интерфейсов и состояние BGP. Методом PUT создан элемент списка \texttt{lab5-demo} с адресом 192.0.2.53. PATCH заменил комментарий на \texttt{patched by REST}. DELETE удалил запись и вернул HTTP~204. После опыта сервис HTTP выключен, что отражено в экспорте HQ.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{rest-crud.png}
+    \caption{Создание, изменение и удаление записи. Краткая выборка внизу терминала содержит результаты GET и код DELETE.}
+\end{figure}
+
+\section*{11. Итоговая проверка}
+На итоговом снимке от 3 декабря 2026 г. видны рабочая станция, ИСУ, установленный сосед eBGP и пир WireGuard. На \texttt{dc1} активны оба маршрута через HQ. Два запроса из филиала к серверу ЦОД получили ответы. Отдельная проверка из ЦОД к сервису провайдера вернула HTTP~200.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{final-current.png}
+    \caption{Итоговый прогон для варианта 53 в 21:05 МСК.}
+\end{figure}
+
+\section*{Ответы на контрольные вопросы}
+\textbf{1. Как запускается CHR и чем ограничена лицензия?}
+CHR содержит собственное ядро RouterOS и загружается как виртуальная машина QEMU. KVM ускоряет выполнение гостевых инструкций. В данном прогоне использована программная эмуляция TCG. SONiC VS использует ядро контейнерного хоста. Бесплатная лицензия CHR ограничивает исходящую скорость до 1 Мбит/с на интерфейс, что следует учитывать при измерении пропускной способности.
+
+\textbf{2. Зачем удалять маршрут по умолчанию через управление?}
+Существующий маршрут ядра через \texttt{eth0} имеет приоритет перед полученным по eBGP маршрутом к тому же префиксу. После его удаления FRR устанавливает путь через 10.53.1.2, и запрос к HTTP-сервису проходит через HQ.
+
+\textbf{3. Почему выбрано условие if-installed?}
+HQ объявляет маршрут 0.0.0.0/0, пока имеет установленный маршрут по умолчанию. При режиме \texttt{always} сосед мог бы продолжать отправлять пакеты через HQ после потери этого маршрута. Само наличие маршрута не гарантирует доступность каждого удалённого сервиса.
+
+\textbf{4. Почему сервер получает ответ при запрете со стороны WAN?}
+HQ отслеживает состояние соединения и трансляцию адресов. Ответ на разрешённый запрос относится к установленному соединению и проходит по правилу \texttt{established,related}. Новый запрос с WAN в сторону ЦОД попадает под завершающий запрет.
+
+\textbf{5. Что доступно наблюдателю на ISP?}
+Внешние IP-адреса, UDP-порты, размеры пакетов и время передачи. Внутренние IP-адреса и содержимое ICMP находятся внутри зашифрованной полезной нагрузки WireGuard.
+
+\textbf{6. Как хранить конфигурацию WireGuard?}
+Обычный экспорт RouterOS скрывает чувствительные значения. Публичный ключ пира нужен для его идентификации и может войти в репозиторий. Приватный ключ хранится на маршрутизаторе либо в защищённом хранилище секретов. При создании новой пары ключей на противоположном конце обновляют публичный ключ пира.
+
+\section*{Наиболее важные результаты}
+\begin{enumerate}
+    \item SONiC получил по eBGP от HQ маршрут по умолчанию и маршрут к сети филиала 10.53.200.0/24. HQ получил от SONiC маршрут к сети ЦОД 10.53.100.0/24.
+    \item Сервер ЦОД получил ответ HTTP~200. В журнале провайдера источником запроса указан WAN-адрес HQ 100.64.1.2.
+    \item При двух запросах с ISP к серверу ЦОД счётчик блокировки на HQ увеличился на два пакета.
+    \item Из филиала получены три ответа на три запроса к серверу ЦОД. Во время повторной проверки провайдер зарегистрировал UDP-трафик между внешними адресами пиров WireGuard.
+    \item Через REST API создана, изменена и удалена временная запись. Удаление подтверждено кодом HTTP~204.
+\end{enumerate}
+
+\chapter{Заключение}
+В стенде для варианта 53 головной маршрутизатор MikroTik объединил три функции: обмен маршрутами с FRR, доступ ЦОД к провайдеру через NAT и защищённую связь с филиалом. После подключения филиала на SONiC появились оба требуемых маршрута. Изменение счётчика межсетевого экрана подтвердило блокировку входящего транзита, а одновременный ping и захват на ISP показали, как внутренние пакеты между площадками передаются по WireGuard. Через REST API выполнен полный цикл работы с временной записью списка адресов.
+
+\appendix
+\chapter{Конфигурации устройств}
+\section{Головной маршрутизатор HQ}
+\begin{singlespace}
+\begin{lstlisting}
+# 2026-12-03 18:04:33 by RouterOS 7.23.8
+# system id = ckB+6BfvWAN
+#
+/interface ethernet set [ find default-name=ether1 ] disable-running-check=no
+/interface ethernet set [ find default-name=ether2 ] disable-running-check=no
+/interface ethernet set [ find default-name=ether3 ] disable-running-check=no
+/interface wireguard add listen-port=13053 mtu=1420 name=wg-br
+/routing bgp instance add as=65153 name=hq
+/interface wireguard peers add allowed-address=10.53.254.2/32,10.53.200.0/24 endpoint-address=100.64.2.2 endpoint-port=13053 interface=wg-br name=peer1 persistent-keepalive=25s public-key="mERQ7caP9wdyJ+Ixjn6JVNRSNx8gD7qu+N95yxLFT0w="
+/ip address add address=172.31.255.30/30 interface=ether1 network=172.31.255.28
+/ip address add address=10.53.1.2/30 comment="to DC" interface=ether2 network=10.53.1.0
+/ip address add address=100.64.1.2/30 comment=WAN interface=ether3 network=100.64.1.0
+/ip address add address=10.53.254.1/30 interface=wg-br network=10.53.254.0
+/ip dhcp-client add interface=ether1 name=client1
+/ip firewall address-list add address=10.53.200.0/24 list=to-dc
+/ip firewall filter add action=accept chain=input comment="input established" connection-state=established,related
+/ip firewall filter add action=drop chain=input comment="input invalid" connection-state=invalid
+/ip firewall filter add action=accept chain=input comment="containerlab management" in-interface=ether1
+/ip firewall filter add action=accept chain=input comment="BGP from dc1" dst-port=179 in-interface=ether2 protocol=tcp src-address=10.53.1.1
+/ip firewall filter add action=accept chain=input comment="allow ICMP" protocol=icmp
+/ip firewall filter add action=accept chain=input comment="WireGuard from branch" dst-port=13053 in-interface=ether3 protocol=udp src-address=100.64.2.2
+/ip firewall filter add action=drop chain=input comment="default deny input"
+/ip firewall filter add action=accept chain=forward comment="forward established" connection-state=established,related
+/ip firewall filter add action=drop chain=forward comment="forward invalid" connection-state=invalid
+/ip firewall filter add action=accept chain=forward comment="DC to Internet" in-interface=ether2 out-interface=ether3
+/ip firewall filter add action=accept chain=forward comment="branch to DC" in-interface=wg-br out-interface=ether2
+/ip firewall filter add action=accept chain=forward comment="DC to branch" in-interface=ether2 out-interface=wg-br
+/ip firewall filter add action=drop chain=forward comment="default deny forward"
+/ip firewall nat add action=masquerade chain=srcnat comment="DC to Internet" out-interface=ether3
+/ip route add comment=ISP dst-address=0.0.0.0/0 gateway=100.64.1.1
+/ip route add dst-address=10.53.200.0/24 gateway=wg-br
+/ip service set www disabled=yes
+/routing bgp connection add instance=hq local.role=ebgp name=to-dc output.default-originate=if-installed .network=to-dc remote.address=10.53.1.1 .as=65053
+/system identity set name=hq-rodionov
+\end{lstlisting}
+\end{singlespace}
+\section{Маршрутизатор филиала BR}
+\begin{singlespace}
+\begin{lstlisting}
+# 2026-12-03 18:04:38 by RouterOS 7.23.8
+# system id = DUDuzsU8MUB
+#
+/interface ethernet set [ find default-name=ether1 ] disable-running-check=no
+/interface ethernet set [ find default-name=ether2 ] disable-running-check=no
+/interface ethernet set [ find default-name=ether3 ] disable-running-check=no
+/interface wireguard add listen-port=13053 mtu=1420 name=wg-hq
+/interface wireguard peers add allowed-address=10.53.254.1/32,10.53.100.0/24 endpoint-address=100.64.1.2 endpoint-port=13053 interface=wg-hq name=peer1 persistent-keepalive=25s public-key="xXhHSx+thjlEzxCMqaMKic+rqJa4t7rIV/db3H3yEFo="
+/ip address add address=172.31.255.30/30 interface=ether1 network=172.31.255.28
+/ip address add address=100.64.2.2/30 comment=WAN interface=ether2 network=100.64.2.0
+/ip address add address=10.53.200.1/24 comment="branch LAN" interface=ether3 network=10.53.200.0
+/ip address add address=10.53.254.2/30 interface=wg-hq network=10.53.254.0
+/ip dhcp-client add interface=ether1 name=client1
+/ip firewall nat add action=masquerade chain=srcnat comment="branch to ISP" out-interface=ether2
+/ip route add comment=ISP dst-address=0.0.0.0/0 gateway=100.64.2.1
+/ip route add dst-address=10.53.100.0/24 gateway=wg-hq
+/system identity set name=br-rodionov
+\end{lstlisting}
+\end{singlespace}
+\section{FRR на коммутаторе dc1}
+\begin{singlespace}
+\begin{lstlisting}
+Building configuration...
+
+Current configuration:
+!
+frr version 10.4.1
+frr defaults traditional
+hostname dc1
+zebra nexthop-group keep 1
+fpm address 127.0.0.1
+no fpm use-next-hop-groups
+service integrated-vtysh-config
+!
+router bgp 65053
+ bgp router-id 10.53.1.1
+ no bgp ebgp-requires-policy
+ neighbor 10.53.1.2 remote-as 65153
+ !
+ address-family ipv4 unicast
+  network 10.53.100.0/24
+ exit-address-family
+exit
+!
+ip nht resolve-via-default
+!
+ipv6 nht resolve-via-default
+!
+end
+\end{lstlisting}
+\end{singlespace}
+\end{document}

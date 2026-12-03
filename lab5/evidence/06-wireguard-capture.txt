@@ -1,0 +1,18 @@
+WireGuard outer traffic as seen by ISP
+2026-12-03 18:40:05 MSK
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth2, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+PING 10.53.100.10 (10.53.100.10) 56(84) bytes of data.
+64 bytes from 10.53.100.10: icmp_seq=1 ttl=61 time=8.01 ms
+15:40:06.487765 IP 100.64.2.2.13053 > 100.64.1.2.13053: UDP, length 128
+64 bytes from 10.53.100.10: icmp_seq=2 ttl=61 time=9.21 ms
+
+--- 10.53.100.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 8.007/8.609/9.211/0.602 ms
+15:40:06.492212 IP 100.64.1.2.13053 > 100.64.2.2.13053: UDP, length 128
+15:40:07.488253 IP 100.64.2.2.13053 > 100.64.1.2.13053: UDP, length 128
+15:40:07.493550 IP 100.64.1.2.13053 > 100.64.2.2.13053: UDP, length 128
+4 packets captured
+4 packets received by filter
+0 packets dropped by kernel

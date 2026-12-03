@@ -1,0 +1,15 @@
+RouterOS firewall counters
+2026-12-03 18:41:11 MSK
+input	accept	input established	76	6579
+input	drop	input invalid	0	0
+input	accept	allow ICMP	0	0
+input	accept	containerlab management	8	480
+input	accept	BGP from dc1	2	131
+input	accept	WireGuard	2	352
+input	drop	default deny input	0	0
+forward	accept	forward established	28	3802
+forward	drop	forward invalid	0	0
+forward	accept	DC to Internet	2	120
+forward	accept	branch to DC	2	168
+forward	accept	DC to branch	0	0
+forward	drop	default deny forward	2	168

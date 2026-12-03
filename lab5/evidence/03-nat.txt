@@ -1,0 +1,7 @@
+NAT test from srv1 to ISP HTTP service
+2026-12-03 18:39:37 MSK
+HTTP 200
+Serving HTTP on 0.0.0.0 port 80 (http://0.0.0.0:80/) ...
+100.64.1.2 - - [03/Dec/2026 15:17:23] "GET / HTTP/1.1" 200 -
+100.64.1.2 - - [03/Dec/2026 15:37:48] "GET / HTTP/1.1" 200 -
+100.64.1.2 - - [03/Dec/2026 15:39:37] "GET / HTTP/1.1" 200 -

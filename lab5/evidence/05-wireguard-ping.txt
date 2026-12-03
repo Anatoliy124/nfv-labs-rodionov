@@ -1,0 +1,10 @@
+Branch to DC through WireGuard
+2026-12-03 18:39:54 MSK
+PING 10.53.100.10 (10.53.100.10) 56(84) bytes of data.
+64 bytes from 10.53.100.10: icmp_seq=1 ttl=61 time=30.1 ms
+64 bytes from 10.53.100.10: icmp_seq=2 ttl=61 time=11.7 ms
+64 bytes from 10.53.100.10: icmp_seq=3 ttl=61 time=12.7 ms
+
+--- 10.53.100.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 11.713/18.188/30.125/8.450 ms
