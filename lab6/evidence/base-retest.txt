@@ -1,0 +1,69 @@
+00:15:43 INFO Created link: clab-rodionov-l6-fw1:eth1 ▪┄┄▪ clab-rodionov-l6-sw:eth3
+00:15:43 INFO veth interface successfully created!
+00:15:43 INFO Created link: clab-rodionov-l6-fw1:eth2 ▪┄┄▪ clab-rodionov-l6-sw:eth4
+00:15:43 INFO veth interface successfully created!
+--- fw1
+eth1@if113       UP             aa:c1:ab:03:b4:97 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if115       UP             aa:c1:ab:bb:dd:c0 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+table bridge vnf_fw {
+	chain forward {
+		type filter hook forward priority 0; policy accept;
+		ip protocol tcp tcp dport 8053 counter packets 0 bytes 0 drop comment "block tcp/8053"
+		ip protocol tcp tcp dport 80 counter packets 0 bytes 0 accept comment "allow http"
+		ip protocol icmp counter packets 0 bytes 0 accept comment "allow icmp"
+		counter packets 0 bytes 0 comment "other"
+	}
+}
+qdisc noqueue 0: root refcnt 2 
+VNF fw1 (fw) создан, порты OVS 3/4
+applied: 24 flows, removed stale: 0
+PING 10.53.6.100 (10.53.6.100) from 10.53.6.11 eth1: 56(84) bytes of data.
+64 bytes from 10.53.6.100: icmp_seq=1 ttl=64 time=2.31 ms
+64 bytes from 10.53.6.100: icmp_seq=2 ttl=64 time=2.80 ms
+64 bytes from 10.53.6.100: icmp_seq=3 ttl=64 time=2.81 ms
+
+--- 10.53.6.100 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 2.309/2.639/2.807/0.233 ms
+HTTP 200
+Port 8053: HTTP 000
+table bridge vnf_fw {
+	chain forward {
+		type filter hook forward priority 0; policy accept;
+		ip protocol tcp tcp dport 8053 counter packets 3 bytes 180 drop comment "block tcp/8053"
+		ip protocol tcp tcp dport 80 counter packets 6 bytes 395 accept comment "allow http"
+		ip protocol icmp counter packets 6 bytes 504 accept comment "allow icmp"
+		counter packets 17 bytes 2047 comment "other"
+	}
+}
+Connecting to host 10.53.6.100, port 5201
+[  5] local 10.53.6.11 port 45880 connected to 10.53.6.100 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  2.62 MBytes  22.0 Mbits/sec   23    120 KBytes       
+[  5]   1.00-2.00   sec  1.25 MBytes  10.5 Mbits/sec    1    111 KBytes       
+[  5]   2.00-3.00   sec  1.88 MBytes  15.7 Mbits/sec    0    157 KBytes       
+[  5]   3.00-4.00   sec  1.38 MBytes  11.5 Mbits/sec    1    157 KBytes       
+[  5]   4.00-5.00   sec  1.50 MBytes  12.6 Mbits/sec    1    148 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  8.62 MBytes  14.5 Mbits/sec   26            sender
+[  5]   0.00-5.09   sec  7.88 MBytes  13.0 Mbits/sec                  receiver
+
+iperf Done.
+Connecting to host 10.53.6.100, port 5201
+Reverse mode, remote host 10.53.6.100 is sending
+[  5] local 10.53.6.11 port 42220 connected to 10.53.6.100 port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  88.1 MBytes   739 Mbits/sec                  
+[  5]   1.00-2.00   sec  90.8 MBytes   761 Mbits/sec                  
+[  5]   2.00-3.00   sec  85.4 MBytes   716 Mbits/sec                  
+[  5]   3.00-4.00   sec  64.2 MBytes   539 Mbits/sec                  
+[  5]   4.00-5.00   sec  91.9 MBytes   771 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec   422 MBytes   708 Mbits/sec  774            sender
+[  5]   0.00-5.00   sec   420 MBytes   705 Mbits/sec                  receiver
+
+iperf Done.
+applied: 24 flows, removed stale: 0
+VNF fw1 удалён

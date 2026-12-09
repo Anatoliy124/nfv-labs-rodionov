@@ -1,0 +1,33 @@
+2026-12-10T00:14:06,211785198+03:00
+clab-rodionov-l6-fw1
+PING 10.53.6.100 (10.53.6.100) from 10.53.6.11 eth1: 56(84) bytes of data.
+
+--- 10.53.6.100 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1048ms
+
+PING 10.53.6.100 (10.53.6.100) from 10.53.6.12 eth1: 56(84) bytes of data.
+64 bytes from 10.53.6.100: icmp_seq=1 ttl=64 time=1.97 ms
+64 bytes from 10.53.6.100: icmp_seq=2 ttl=64 time=1.75 ms
+
+--- 10.53.6.100 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 1.752/1.863/1.974/0.111 ms
+applied: 24 flows, removed stale: 0
+PING 10.53.6.100 (10.53.6.100) from 10.53.6.11 eth1: 56(84) bytes of data.
+64 bytes from 10.53.6.100: icmp_seq=1 ttl=64 time=2.31 ms
+
+--- 10.53.6.100 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 2.305/2.305/2.305/0.000 ms
+Recovery after fw1 stopped, ms: 5216
+VNF fw1 удалён
+NAMES                      STATUS          vnf type
+clab-rodionov-l6-fw2       Up 20 seconds   fw
+clab-rodionov-l6-client1   Up 2 minutes    
+clab-rodionov-l6-server    Up 2 minutes    
+clab-rodionov-l6-shaper1   Up 2 minutes    shaper
+clab-rodionov-l6-client2   Up 2 minutes    
+clab-rodionov-l6-odl       Up 2 minutes    
+clab-rodionov-l6-sw        Up 2 minutes    
+[main 75a19c8] lab6: heal c1 -> fw2
+ 1 file changed, 1 insertion(+), 1 deletion(-)

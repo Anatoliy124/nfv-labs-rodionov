@@ -9,6 +9,6 @@ vnfd:
   ext_cp:
     - {id: cp-in, iface: eth1, role: "сторона клиентов"}
     - {id: cp-out, iface: eth2, role: "сторона сервера"}
-  config: "tc qdisc replace dev eth2 root tbf rate 13mbit burst 32kbit latency 400ms"
+  config: "tc qdisc replace dev eth2 root tbf rate 13mbit burst 128kb latency 400ms"
   scaling: {min_instances: 1, max_instances: 1}
   lcm_operations: [instantiate, configure, terminate]

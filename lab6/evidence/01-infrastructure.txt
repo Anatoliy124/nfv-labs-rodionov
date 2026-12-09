@@ -1,0 +1,85 @@
+4.4.10
+Logging in as karaf
+ 1(eth1): addr:aa:c1:ab:97:e2:f0
+ 2(eth2): addr:aa:c1:ab:23:28:25
+ 3(eth3): addr:aa:c1:ab:2c:c4:56
+ 4(eth4): addr:aa:c1:ab:ac:9b:15
+ 7(eth7): addr:aa:c1:ab:55:b0:75
+ 8(eth8): addr:aa:c1:ab:e5:6f:2e
+ 9(eth9): addr:aa:c1:ab:bc:d5:ba
+            is_connected: true
+afbc1f54-dced-4121-9609-2c8ce215b8f6
+    Bridge br0
+        Controller "tcp:10.106.53.100:6653"
+            is_connected: true
+        fail_mode: secure
+        datapath_type: netdev
+        Port eth3
+            Interface eth3
+        Port br0
+            Interface br0
+                type: internal
+        Port eth4
+            Interface eth4
+        Port eth2
+            Interface eth2
+        Port eth8
+            Interface eth8
+        Port eth1
+            Interface eth1
+        Port eth9
+            Interface eth9
+        Port eth7
+            Interface eth7
+PING 10.53.6.100 (10.53.6.100) from 10.53.6.11 eth1: 56(84) bytes of data.
+
+--- 10.53.6.100 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1033ms
+
+--- fw1
+eth1@if92        UP             aa:c1:ab:00:25:64 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if94        UP             aa:c1:ab:2a:73:7b <BROADCAST,MULTICAST,UP,LOWER_UP> 
+table bridge vnf_fw {
+	chain forward {
+		type filter hook forward priority 0; policy accept;
+		ip protocol tcp tcp dport 8053 counter packets 0 bytes 0 drop comment "block tcp/8053"
+		ip protocol tcp tcp dport 80 counter packets 0 bytes 0 accept comment "allow http"
+		ip protocol icmp counter packets 0 bytes 0 accept comment "allow icmp"
+		counter packets 0 bytes 0 comment "other"
+	}
+}
+qdisc noqueue 0: root refcnt 2 
+--- shaper1
+eth1@if96        UP             aa:c1:ab:a3:b5:48 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if98        UP             aa:c1:ab:39:ac:e9 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+table ip nat {
+	chain DOCKER_OUTPUT {
+		meta l4proto tcp ip daddr 127.0.0.11 xt match "tcp" counter packets 0 bytes 0 xt target "DNAT"
+		meta l4proto udp ip daddr 127.0.0.11 xt match "udp" counter packets 0 bytes 0 xt target "DNAT"
+	}
+
+	chain OUTPUT {
+		type nat hook output priority dstnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT
+	}
+
+	chain DOCKER_POSTROUTING {
+		meta l4proto tcp ip saddr 127.0.0.11 xt match "tcp" counter packets 0 bytes 0 xt target "SNAT"
+		meta l4proto udp ip saddr 127.0.0.11 xt match "udp" counter packets 0 bytes 0 xt target "SNAT"
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING
+	}
+qdisc tbf 8001: root refcnt 13 rate 13Mbit burst 4Kb lat 400ms 
+NAMES                      STATUS          vnf type
+clab-rodionov-l6-fw1       Up 57 seconds   fw
+clab-rodionov-l6-client1   Up 57 seconds   
+clab-rodionov-l6-server    Up 57 seconds   
+clab-rodionov-l6-shaper1   Up 57 seconds   shaper
+clab-rodionov-l6-client2   Up 57 seconds   
+clab-rodionov-l6-odl       Up 58 seconds   
+clab-rodionov-l6-sw        Up 58 seconds   
+curl: (28) Operation timed out after 3000 milliseconds with 0 bytes received
+ODL HTTP 000

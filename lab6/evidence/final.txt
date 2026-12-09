@@ -1,0 +1,31 @@
+2026-12-10 00:16:07 MSK
+anantoliy@anantoliy-RLEF-XX  STUDENT=rodionov  N=53  ISU=409453
+NAMES                      STATUS         vnf type
+clab-rodionov-l6-fw2       Up 2 minutes   fw
+clab-rodionov-l6-client1   Up 3 minutes   
+clab-rodionov-l6-server    Up 3 minutes   
+clab-rodionov-l6-shaper1   Up 3 minutes   shaper
+clab-rodionov-l6-client2   Up 3 minutes   
+clab-rodionov-l6-odl       Up 3 minutes   
+clab-rodionov-l6-sw        Up 3 minutes   
+sfc-rodionov-c1-fwd0-arp     prio=300 in=1              pkts=1
+sfc-rodionov-c1-fwd0-ip      prio=300 in=1              pkts=130864
+sfc-rodionov-c1-fwd1-arp     prio=300 in=6              pkts=0
+sfc-rodionov-c1-fwd1-ip      prio=300 in=6              pkts=0
+sfc-rodionov-c1-fwd2-arp     prio=300 in=8              pkts=1
+sfc-rodionov-c1-fwd2-ip      prio=300 in=8              pkts=130762
+sfc-rodionov-c1-rev0-arp     prio=300 in=9              pkts=1
+sfc-rodionov-c1-rev0-ip      prio=300 in=9              pkts=473953
+sfc-rodionov-c1-rev1-arp     prio=300 in=7              pkts=1
+sfc-rodionov-c1-rev1-ip      prio=300 in=7              pkts=465811
+sfc-rodionov-c1-rev2-arp     prio=300 in=5              pkts=0
+sfc-rodionov-c1-rev2-ip      prio=300 in=5              pkts=0
+		ip protocol tcp tcp dport 8053 counter packets 3 bytes 180 drop comment "block tcp/8053"
+		ip protocol tcp tcp dport 80 counter packets 24 bytes 1580 accept comment "allow http"
+		ip protocol icmp counter packets 6 bytes 504 accept comment "allow icmp"
+		counter packets 485945 bytes 3609409259 comment "other"
+HTTP 200
+[  5]   0.00-3.00   sec  6.00 MBytes  16.8 Mbits/sec   35            sender
+[  5]   0.00-3.09   sec  4.75 MBytes  12.9 Mbits/sec                  receiver
+
+iperf Done.

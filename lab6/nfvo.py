@@ -27,7 +27,7 @@ def load(path):
 class Odl:
     def __init__(self, cfg):
         c = cfg["controller"]
-        self.base = c["url"].rstrip("/") + "/rests/data/opendaylight-inventory:nodes"
+        self.base = os.environ.get("NFVO_URL", c["url"]).rstrip("/") + "/rests/data/opendaylight-inventory:nodes"
         self.auth = (c["user"], c["password"])
         self.node = cfg["switch"]                       # например openflow:1
         self.node_q = self.node.replace(":", "%3A")

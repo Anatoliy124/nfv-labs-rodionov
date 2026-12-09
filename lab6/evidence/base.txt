@@ -1,0 +1,101 @@
+applied: 24 flows, removed stale: 0
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=2.779s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=1,nw_src=10.53.6.11 actions=output:3
+ cookie=0x0, duration=2.735s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=1,arp_spa=10.53.6.11 actions=output:3
+ cookie=0x0, duration=2.637s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=4,nw_src=10.53.6.11 actions=output:7
+ cookie=0x0, duration=2.529s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=4,arp_spa=10.53.6.11 actions=output:7
+ cookie=0x0, duration=2.422s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=8,nw_src=10.53.6.11 actions=output:9
+ cookie=0x0, duration=2.305s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=8,arp_spa=10.53.6.11 actions=output:9
+ cookie=0x0, duration=1.190s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=2,nw_src=10.53.6.12 actions=output:3
+ cookie=0x0, duration=1.122s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=2,arp_spa=10.53.6.12 actions=output:3
+ cookie=0x0, duration=1.021s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=4,nw_src=10.53.6.12 actions=output:7
+ cookie=0x0, duration=0.909s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=4,arp_spa=10.53.6.12 actions=output:7
+ cookie=0x0, duration=0.831s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=8,nw_src=10.53.6.12 actions=output:9
+ cookie=0x0, duration=0.730s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=8,arp_spa=10.53.6.12 actions=output:9
+ cookie=0x0, duration=2.109s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=9,nw_dst=10.53.6.11 actions=output:8
+ cookie=0x0, duration=1.907s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=9,arp_tpa=10.53.6.11 actions=output:8
+ cookie=0x0, duration=1.695s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=7,nw_dst=10.53.6.11 actions=output:4
+ cookie=0x0, duration=1.581s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=7,arp_tpa=10.53.6.11 actions=output:4
+ cookie=0x0, duration=1.464s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=3,nw_dst=10.53.6.11 actions=output:1
+ cookie=0x0, duration=1.340s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=3,arp_tpa=10.53.6.11 actions=output:1
+ cookie=0x0, duration=0.631s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=9,nw_dst=10.53.6.12 actions=output:8
+ cookie=0x0, duration=0.544s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=9,arp_tpa=10.53.6.12 actions=output:8
+ cookie=0x0, duration=0.456s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=7,nw_dst=10.53.6.12 actions=output:4
+ cookie=0x0, duration=0.378s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=7,arp_tpa=10.53.6.12 actions=output:4
+ cookie=0x0, duration=0.307s, table=0, n_packets=0, n_bytes=0, priority=300,ip,in_port=3,nw_dst=10.53.6.12 actions=output:2
+ cookie=0x0, duration=0.231s, table=0, n_packets=0, n_bytes=0, priority=300,arp,in_port=3,arp_tpa=10.53.6.12 actions=output:2
+ cookie=0xa, duration=40.892s, table=0, n_packets=85, n_bytes=6862, send_flow_rem priority=0 actions=CONTROLLER:65535
+PING 10.53.6.100 (10.53.6.100) from 10.53.6.11 eth1: 56(84) bytes of data.
+64 bytes from 10.53.6.100: icmp_seq=1 ttl=64 time=3.63 ms
+64 bytes from 10.53.6.100: icmp_seq=2 ttl=64 time=3.20 ms
+64 bytes from 10.53.6.100: icmp_seq=3 ttl=64 time=2.30 ms
+
+--- 10.53.6.100 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 2.297/3.040/3.626/0.553 ms
+HTTP 200
+		ip protocol tcp tcp dport 8053 counter packets 0 bytes 0 drop comment "block tcp/8053"
+Blocked port 8053: HTTP 000
+table bridge vnf_fw {
+	chain forward {
+		type filter hook forward priority 0; policy accept;
+		ip protocol tcp tcp dport 8053 counter packets 3 bytes 180 drop comment "block tcp/8053"
+		ip protocol tcp tcp dport 80 counter packets 6 bytes 395 accept comment "allow http"
+		ip protocol icmp counter packets 6 bytes 504 accept comment "allow icmp"
+		counter packets 25 bytes 2533 comment "other"
+	}
+}
+Connecting to host 10.53.6.100, port 5201
+[  5] local 10.53.6.11 port 43116 connected to 10.53.6.100 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   256 KBytes  2.10 Mbits/sec    3   9.23 KBytes       
+[  5]   1.00-2.00   sec  0.00 Bytes  0.00 bits/sec    1   9.23 KBytes       
+[  5]   2.00-3.00   sec  0.00 Bytes  0.00 bits/sec    0   9.23 KBytes       
+[  5]   3.00-4.00   sec  0.00 Bytes  0.00 bits/sec    1   9.23 KBytes       
+[  5]   4.00-5.00   sec  0.00 Bytes  0.00 bits/sec    0   9.23 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec   256 KBytes   419 Kbits/sec    5            sender
+[  5]   0.00-5.00   sec  0.00 Bytes  0.00 bits/sec                  receiver
+
+iperf Done.
+Connecting to host 10.53.6.100, port 5201
+Reverse mode, remote host 10.53.6.100 is sending
+[  5] local 10.53.6.11 port 34354 connected to 10.53.6.100 port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  86.8 MBytes   728 Mbits/sec                  
+[  5]   1.00-2.00   sec  73.0 MBytes   612 Mbits/sec                  
+[  5]   2.00-3.00   sec  51.8 MBytes   434 Mbits/sec                  
+[  5]   3.00-4.00   sec  68.1 MBytes   571 Mbits/sec                  
+[  5]   4.00-5.00   sec  75.1 MBytes   630 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec   356 MBytes   597 Mbits/sec  667            sender
+[  5]   0.00-5.00   sec   355 MBytes   595 Mbits/sec                  receiver
+
+iperf Done.
+#UF$TABLE*0-1                prio=0 in=*              pkts=97
+sfc-rodionov-c1-fwd0-arp     prio=300 in=1              pkts=1
+sfc-rodionov-c1-fwd0-ip      prio=300 in=1              pkts=6385
+sfc-rodionov-c1-fwd1-arp     prio=300 in=4              pkts=1
+sfc-rodionov-c1-fwd1-ip      prio=300 in=4              pkts=6382
+sfc-rodionov-c1-fwd2-arp     prio=300 in=8              pkts=1
+sfc-rodionov-c1-fwd2-ip      prio=300 in=8              pkts=6370
+sfc-rodionov-c1-rev0-arp     prio=300 in=9              pkts=1
+sfc-rodionov-c1-rev0-ip      prio=300 in=9              pkts=24038
+sfc-rodionov-c1-rev1-arp     prio=300 in=7              pkts=1
+sfc-rodionov-c1-rev1-ip      prio=300 in=7              pkts=23748
+sfc-rodionov-c1-rev2-arp     prio=300 in=3              pkts=1
+sfc-rodionov-c1-rev2-ip      prio=300 in=3              pkts=23748
+sfc-rodionov-c2-fwd0-arp     prio=300 in=2              pkts=0
+sfc-rodionov-c2-fwd0-ip      prio=300 in=2              pkts=0
+sfc-rodionov-c2-fwd1-arp     prio=300 in=4              pkts=0
+sfc-rodionov-c2-fwd1-ip      prio=300 in=4              pkts=0
+sfc-rodionov-c2-fwd2-arp     prio=300 in=8              pkts=0
+sfc-rodionov-c2-fwd2-ip      prio=300 in=8              pkts=0
+sfc-rodionov-c2-rev0-arp     prio=300 in=9              pkts=0
+sfc-rodionov-c2-rev0-ip      prio=300 in=9              pkts=0
+sfc-rodionov-c2-rev1-arp     prio=300 in=7              pkts=0
+sfc-rodionov-c2-rev1-ip      prio=300 in=7              pkts=0
+sfc-rodionov-c2-rev2-arp     prio=300 in=3              pkts=0
+sfc-rodionov-c2-rev2-ip      prio=300 in=3              pkts=0

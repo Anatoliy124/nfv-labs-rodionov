@@ -1,0 +1,53 @@
+--- shaper1
+eth1@if96        UP             aa:c1:ab:a3:b5:48 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if98        UP             aa:c1:ab:39:ac:e9 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+table ip nat {
+	chain DOCKER_OUTPUT {
+		meta l4proto tcp ip daddr 127.0.0.11 xt match "tcp" counter packets 0 bytes 0 xt target "DNAT"
+		meta l4proto udp ip daddr 127.0.0.11 xt match "udp" counter packets 0 bytes 0 xt target "DNAT"
+	}
+
+	chain OUTPUT {
+		type nat hook output priority dstnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT
+	}
+
+	chain DOCKER_POSTROUTING {
+		meta l4proto tcp ip saddr 127.0.0.11 xt match "tcp" counter packets 0 bytes 0 xt target "SNAT"
+		meta l4proto udp ip saddr 127.0.0.11 xt match "udp" counter packets 0 bytes 0 xt target "SNAT"
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING
+	}
+qdisc tbf 8001: root refcnt 13 rate 13Mbit burst 128Kb lat 400ms 
+Connecting to host 10.53.6.100, port 5201
+[  5] local 10.53.6.11 port 37794 connected to 10.53.6.100 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  2.38 MBytes  19.9 Mbits/sec   24    111 KBytes       
+[  5]   1.00-2.00   sec  1.38 MBytes  11.5 Mbits/sec    1    157 KBytes       
+[  5]   2.00-3.00   sec  1.75 MBytes  14.7 Mbits/sec    0    157 KBytes       
+[  5]   3.00-4.00   sec  1.25 MBytes  10.5 Mbits/sec    2    148 KBytes       
+[  5]   4.00-5.00   sec  1.62 MBytes  13.6 Mbits/sec    2    138 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  8.38 MBytes  14.0 Mbits/sec   29            sender
+[  5]   0.00-5.08   sec  7.88 MBytes  13.0 Mbits/sec                  receiver
+
+iperf Done.
+Connecting to host 10.53.6.100, port 5201
+Reverse mode, remote host 10.53.6.100 is sending
+[  5] local 10.53.6.11 port 37806 connected to 10.53.6.100 port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  98.5 MBytes   826 Mbits/sec                  
+[  5]   1.00-2.00   sec  70.0 MBytes   587 Mbits/sec                  
+[  5]   2.00-3.00   sec   109 MBytes   915 Mbits/sec                  
+[  5]   3.00-4.00   sec   116 MBytes   976 Mbits/sec                  
+[  5]   4.00-5.00   sec  98.1 MBytes   823 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec   493 MBytes   827 Mbits/sec  897            sender
+[  5]   0.00-5.00   sec   492 MBytes   825 Mbits/sec                  receiver
+
+iperf Done.

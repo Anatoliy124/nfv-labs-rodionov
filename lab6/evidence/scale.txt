@@ -1,0 +1,32 @@
+00:14:01 INFO Created link: clab-rodionov-l6-fw2:eth1 ▪┄┄▪ clab-rodionov-l6-sw:eth5
+00:14:01 INFO veth interface successfully created!
+00:14:02 INFO Created link: clab-rodionov-l6-fw2:eth2 ▪┄┄▪ clab-rodionov-l6-sw:eth6
+00:14:02 INFO veth interface successfully created!
+--- fw2
+eth1@if108       UP             aa:c1:ab:88:e7:e4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth2@if110       UP             aa:c1:ab:3e:31:60 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+table bridge vnf_fw {
+	chain forward {
+		type filter hook forward priority 0; policy accept;
+		ip protocol tcp tcp dport 8053 counter packets 0 bytes 0 drop comment "block tcp/8053"
+		ip protocol tcp tcp dport 80 counter packets 0 bytes 0 accept comment "allow http"
+		ip protocol icmp counter packets 0 bytes 0 accept comment "allow icmp"
+		counter packets 0 bytes 0 comment "other"
+	}
+}
+qdisc noqueue 0: root refcnt 2 
+VNF fw2 (fw) создан, порты OVS 5/6
+ 5(eth5): addr:aa:c1:ab:69:8f:67
+ 6(eth6): addr:aa:c1:ab:aa:e6:ba
+applied: 24 flows, removed stale: 0
+Before fw1
+		ip protocol tcp tcp dport 80 counter packets 6 bytes 395 accept comment "allow http"
+Before fw2
+		ip protocol tcp tcp dport 80 counter packets 0 bytes 0 accept comment "allow http"
+HTTP 200
+After fw1
+		ip protocol tcp tcp dport 80 counter packets 6 bytes 395 accept comment "allow http"
+After fw2
+		ip protocol tcp tcp dport 80 counter packets 6 bytes 395 accept comment "allow http"
+[main 6b5321b] lab6: chain c2 -> fw2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
