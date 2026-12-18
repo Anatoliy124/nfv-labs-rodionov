@@ -8,21 +8,10 @@
 \IfFileExists{vsf6tit.pdf}{\includepdf[pages=-]{vsf6tit.pdf}}{}
 \tableofcontents
 
-\chapter{Цель и персональные параметры}
+\chapter{Цель работы}
 Проверить, как SDN-контроллер направляет трафик через две прозрачные сетевые функции, и восстановить обслуживание клиента при отказе одного экземпляра межсетевого экрана.
-\begin{center}\small\begin{tabular}{|l|l|}\hline
-Параметр & Значение \\ \hline
-Студент, группа, ИСУ & А. А. Родионов, K3420, 409453 \\ \hline
-STUDENT / N & rodionov / 53 \\ \hline
-Сеть управления / ODL & 10.106.53.0/24 / 10.106.53.100 \\ \hline
-client1 / client2 / server & 10.53.6.11 / .12 / .100 (все /24) \\ \hline
-Запрещённый TCP-порт & 8053 \\ \hline
-Скорость шейпера & 13 Мбит/с \\ \hline
-Цепочки & rodionov-c1, rodionov-c2 \\ \hline
-\end{tabular}\end{center}
-Репозиторий: \url{https://github.com/Anatoliy124/nfv-labs-rodionov}.
-
-\chapter{Инфраструктура и управление}
+\chapter{Ход работы}
+\section*{1. Развёртывание топологии и проверка исходной связности}
 Сервер, Docker и userspace datapath OVS образуют NFVI. Docker и Containerlab выделяют контейнеры и каналы и выполняют роль VIM. OpenDaylight программирует OVS по OpenFlow 1.3. Функции VNFM выполняет vnfm.sh: он создаёт экземпляры, подключает интерфейсы, применяет конфигурацию и освобождает ресурсы. NFVO читает граф в vnffg.yaml и отправляет правила в ODL через RESTCONF.
 
 \begin{figure}[H]\centering
@@ -35,19 +24,32 @@ client1 / client2 / server & 10.53.6.11 / .12 / .100 (все /24) \\ \hline
 client1 (1), client2 (2) $\rightarrow$ OVS $\rightarrow$ FW (3/4 или 5/6) $\rightarrow$ OVS $\rightarrow$ shaper1 (7/8) $\rightarrow$ OVS $\rightarrow$ server (9)
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/01-nfvi.png}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/01-nfvi.png}
 \caption{Инфраструктура и управление.}\end{figure}
 
-\chapter{Дескрипторы и конфигурация VNF}
+\section*{2. Персональные параметры и адресация}
+\begin{center}\small\begin{tabular}{|l|l|}\hline
+Параметр & Значение \\ \hline
+Студент, группа, ИСУ & А. А. Родионов, K3420, 409453 \\ \hline
+STUDENT / N & rodionov / 53 \\ \hline
+Сеть управления / ODL & 10.106.53.0/24 / 10.106.53.100 \\ \hline
+client1 / client2 / server & 10.53.6.11 / .12 / .100 (все /24) \\ \hline
+Запрещённый TCP-порт & 8053 \\ \hline
+Скорость шейпера & 13 Мбит/с \\ \hline
+Цепочки & rodionov-c1, rodionov-c2 \\ \hline
+\end{tabular}\end{center}
+Репозиторий: \url{https://github.com/Anatoliy124/nfv-labs-rodionov}.
+
+\section*{3. Настройка межсетевого экрана и шейпера}
 В VNFD образ и ресурсы описывают VDU, ext\_cp соответствует внешним точкам подключения, scaling задаёт диапазон числа экземпляров, lcm\_operations перечисляет операции жизненного цикла. Это учебная модель: для SOL001 потребовались бы типизированная топология TOSCA, профили развёртывания, уровни инстанцирования, привязки виртуальных каналов и артефакты выполнения операций.
 
 Для fw1 применён фильтр семейства bridge. Для shaper1 на выходе eth2 применяется token bucket filter: прямой трафик проходит через очередь к серверу. Обратный выходит через eth1. Обе VNF сохраняют адреса клиента и сервера.
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/02-vnf.png}
-\caption{Дескрипторы и конфигурация VNF.}\end{figure}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/02-vnf.png}
+\caption{Исходная конфигурация fw1 и shaper1. На этапе настройки TBF использован burst 4 КиБ.}\end{figure}
 
-\chapter{Граф и потоки OpenFlow}
+\section*{4. Граф и потоки OpenFlow}
 На старте оба клиента используют fw1 и shaper1. Один переход требует двух правил: ARP разрешает определить MAC, IPv4 доставляет пользовательский пакет. В прямом направлении клиент определяется по адресу отправителя, в обратном — по адресу получателя: сервер один, а обратную цепь выбираем для конкретного клиента. Для двух клиентов получаем 2 $\times$ 2 направления $\times$ 3 перехода $\times$ 2 протокола = 24 правила приоритета 300.
 \begin{center}\small\begin{tabular}{|l|c|c|c|}\hline
 Цепочка c1 & Переход 1 & Переход 2 & Переход 3 \\ \hline
@@ -58,55 +60,85 @@ client1 (1), client2 (2) $\rightarrow$ OVS $\rightarrow$ FW (3/4 или 5/6) $\r
 \end{tabular}\end{center}
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/03-flows.png}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/03-flows.png}
 \caption{Граф и потоки OpenFlow.}\end{figure}
 
-\chapter{Проверка цепи и настройка шейпера}
+\section*{5. Проверка цепи и настройка шейпера}
 С исходным fw1 ping прошёл 3/3, HTTP на порту 80 дал 200. Попытка соединения с работающим HTTP-сервисом на порту 8053 завершилась тайм-аутом curl (000); счётчик drop вырос с 0 до 3 пакетов. Три пакета включают повторные попытки TCP.
 
 В первом опыте с burst 32 kbit приёмник прямого TCP-теста показал 0 бит/с за 5 секунд. Параметр burst увеличен до 128 KiB при том же rate 13 Мбит/с. При повторном испытании исходного пути получено 13,0 Мбит/с к серверу и 705 Мбит/с обратно. Данные приведены по строке receiver. Для контроля исходная цепь была временно воспроизведена после heal, затем возвращена финальная конфигурация.
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/04-chain.png}
-\caption{Проверка цепи и настройка шейпера.}\end{figure}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/04-chain.png}
+\caption{Повторный тест пути через fw1 после увеличения burst. Скорость по строкам receiver в прямом и обратном направлениях.}\end{figure}
 
-\chapter{Масштабирование межсетевого экрана}
+\section*{6. Масштабирование межсетевого экрана}
 VNFM создал fw2 из lab-tools:1.0, добавил две пары veth и зарегистрировал порты 5 и 6 в OVS. Затем он собрал внутренний мост и применил тот же nftables-фильтр. В графе только c2 перенесена на fw2. После запроса client2 получен HTTP 200: счётчик HTTP на fw1 остался 6, на fw2 вырос с 0 до 6 пакетов.
 
 При stateful-фильтрации решение зависит от conntrack. Обоим направлениям TCP-соединения нужен тот же экземпляр или синхронизированное состояние. Группа select может использовать хеш потока; опасность возникает, если направления попадают на разные FW либо соединение переносится при изменении состава группы. Это нарушает привязку соединения к состоянию.
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/05-scale.png}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/05-scale.png}
 \caption{Масштабирование межсетевого экрана.}\end{figure}
 
-\chapter{Отказ, восстановление и освобождение ресурсов}
+\section*{7. Отказ, восстановление и освобождение ресурсов}
 После остановки fw1 запросы client1 дали 0/2; в тот же момент client2 получил 2/2 через fw2. После переноса c1 на fw2 и применения графа client1 получил первый ответ. От завершения docker stop до завершения первого успешного ping прошло 5,216 с, включая контрольные ping двух клиентов и применение правил. Это измерение сценария восстановления, а не только времени перепрограммирования OVS. Операция terminate удалила fw1 и освободила порты 3 и 4. Для автоматического heal потребовались бы мониторинг отказа, выбор здорового резерва, обновление графа и проверка сервиса.
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/06-heal.png}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/06-heal.png}
 \caption{Отказ, восстановление и освобождение ресурсов.}\end{figure}
 
-\chapter{Производительность и ускорение}
+\section*{8. Производительность и ускорение}
 В финальной цепи один TCP-поток за 5 с дал 13,0 Мбит/с к серверу и 825 Мбит/с обратно. Четыре обратных параллельных потока за 10 с дали суммарно 1,33 Гбит/с на приёмнике. Прямой предел задаёт TBF. В обратном направлении на результат влияют userspace datapath OVS, копирование через AF\_PACKET, планирование CPU и переходы через veth и ядро для каждой VNF. Одного снимка top недостаточно для количественного разделения затрат.
 
 DPDK и OVS-DPDK уменьшают затраты на обработку пакетов ценой выделенных ядер и hugepages. vhost-user ускоряет обмен с виртуальной машиной через общую память. SR-IOV позволяет передать виртуальную функцию устройства гостю, усложняя миграцию и программное включение произвольных функций в цепь. SmartNIC переносит поддерживаемые операции на адаптер и ограничен его ресурсами и набором действий.
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/07-perf.png}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/07-perf.png}
 \caption{Производительность и ускорение.}\end{figure}
 
-\chapter{Финальный артефакт}
-Обе цепочки используют fw2 и shaper1. Для client1 получены HTTP 200 и 12,9 Мбит/с по строке receiver короткого теста. Проверка client2 также дала HTTP 200, а запрещённый порт остался недоступен. Снимки в отчёте показывают вывод реального прогона, открытый в терминале VTE. Полные исходные журналы находятся в evidence/.
+\section*{9. Финальный артефакт}
+Обе цепочки используют fw2 и shaper1. Для client1 получены HTTP 200 и 12,9 Мбит/с по строке receiver короткого теста. Проверка client2 также дала HTTP 200, а запрещённый порт остался недоступен. Рисунки показывают журналы измерений от 10 декабря 2026 года, открытые в GNOME Terminal на рабочей станции автора.
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{evidence/08-final.png}
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{terminal-figures/08-final.png}
 \caption{Финальный артефакт.}\end{figure}
+\section*{Ответы на контрольные вопросы}
+\textbf{1. Почему до применения графа клиент не получил ответа?}
+Для доставки в одной подсети требуется ARP. В режиме secure коммутатор ожидает правил OpenFlow. До установки пути между клиентом и сервером широковещательный запрос не достигал адресата.
+
+\textbf{2. Что в дескрипторе соответствует модели ETSI?}
+VDU задаёт образ и вычислительные ресурсы. Внешние точки подключения описывают интерфейсы, scaling ограничивает число экземпляров, а LCM перечисляет операции жизненного цикла. Для полного описания SOL001 требуются также типизированная топология, профили и уровни развёртывания.
+
+\textbf{3. Почему на переход приходится два правила?}
+ARP разрешает адрес соседа, а IPv4 переносит пользовательские данные. Ответы сервера распределяются по адресу назначения, потому что адрес отправителя у них общий.
+
+\textbf{4. Что изменится при фильтрации с учётом состояния?}
+Экран будет принимать решение с учётом предыдущих пакетов соединения. Обратный трафик должен попадать на экземпляр с соответствующей записью conntrack либо на экземпляр, с которым это состояние синхронизировано.
+
+\textbf{5. Как выбор экземпляра влияет на stateful-фильтр?}
+При изменении состава балансирующей группы или несовпадении выбора для двух направлений один из экранов может получить только часть соединения. Привязка клиента к одному FW в обоих направлениях сохраняет симметрию.
+
+\textbf{6. Что ограничивает пропускную способность?}
+В сторону сервера скорость задаёт очередь TBF. В обратную сторону на обработку влияют userspace datapath OVS, переходы через ядро и планирование CPU. Для ускорения применяются DPDK, SR-IOV и аппаратная разгрузка. Их цена зависит от решения и включает выделение ядер, памяти либо аппаратных ресурсов.
+
+\section*{Наиболее важные результаты}
+\begin{enumerate}
+\item Для двух клиентов установлены 24 правила OpenFlow.
+\item Порт 8053 блокировался, а HTTP на порту 80 оставался доступным.
+\item При переносе client2 счётчик HTTP на fw2 вырос с 0 до 6, на fw1 сохранилось значение 6.
+\item После остановки fw1 первый клиент восстановил доступ через fw2 за 5,216~с в условиях проведённого опыта.
+\end{enumerate}
+
+\chapter{Заключение}
+В работе развёрнута цепочка из межсетевого экрана и шейпера под управлением OpenDaylight. Изменение графа позволило перенести один клиентский поток на второй экземпляр FW, а затем восстановить доступ после отказа первого. Перенос подтверждён раздельными счётчиками экранов и проверками с обоих клиентов. Настройка буфера шейпера позволила получить 13,0~Мбит/с в сторону сервера. В обратном направлении один поток дал 825~Мбит/с при измерении финальной цепи.
+
 \appendix
 \chapter{Финальный граф и дескрипторы}
-\section*{vnffg.yaml}
+\section{Финальный граф цепочек}
 \lstinputlisting{vnffg.yaml}
-\section*{descriptors/fw-vnfd.yaml}
+\section{Дескриптор межсетевого экрана}
 \lstinputlisting{descriptors/fw-vnfd.yaml}
-\section*{descriptors/shaper-vnfd.yaml}
+\section{Дескриптор шейпера}
 \lstinputlisting{descriptors/shaper-vnfd.yaml}
 \end{document}
